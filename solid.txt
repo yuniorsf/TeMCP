@@ -1,0 +1,65 @@
+terraform-mcp-server/
+├── cmd/
+│   └── mcp-server/
+│       └── main.go                     # entry point (wires dependencies)
+├── internal/
+│   ├── adapters/                       # outer layer: specific implementations
+│   │   ├── mcp/                        # MCP protocol handlers (stdio, HTTPS)
+│   │   │   ├── stdio.go
+│   │   │   ├── https.go
+│   │   │   └── middleware/             # auth, audit, rate-limit
+│   │   ├── terraform/                  # Terraform CLI executor
+│   │   │   └── executor.go
+│   │   ├── auth/                       # OAuth2, JWT, mTLS validators
+│   │   │   ├── oauth_provider.go
+│   │   │   └── mls.go
+│   │   ├── policy/                     # OPA rego evaluator
+│   │   │   └── opa_engine.go
+│   │   └── audit/                      # immutable file logger
+│   │       └── jsonl_auditor.go
+│   ├── core/                           # domain / business logic (no external deps)
+│   │   ├── tools/                      # each tool = use case
+│   │   │   ├── plan.go
+│   │   │   ├── apply.go
+│   │   │   ├── show.go
+│   │   │   └── destroy.go
+│   │   ├── policy/                     # policy evaluation interface
+│   │   │   └── evaluator.go
+│   │   ├── audit/                      # audit logger interface
+│   │   │   └── logger.go
+│   │   ├── auth/                       # token validator interface
+│   │   │   └── validator.go
+│   │   └── session/                    # per‑request context (user, scopes)
+│   │       └── context.go
+│   ├── ports/                          # interfaces that adapters implement
+│   │   ├── for-driving/                # called by the entry point (primary ports)
+│   │   │   ├── mcp_handler.go          # HandleMCPRequest(input) -> output
+│   │   │   └── tool_executor.go        # Execute(toolName, params) -> result
+│   │   └── for-driven/                 # interfaces that core requires (secondary ports)
+│   │       ├── terraform_runner.go     # Plan(), Apply(), Show(), Destroy()
+│   │       ├── auth_validator.go       # ValidateToken(token) -> claims, err
+│   │       ├── policy_evaluator.go     # Evaluate(plan, policies) -> decision
+│   │       ├── audit_logger.go         # Log(event)
+│   │       └── secret_provider.go      # GetEphemeralSecret(id) -> value
+│   ├── config/                         # configuration structs and loader
+│   │   └── config.go
+│   └── pkg/                            # shared internal utils (no business logic)
+│       ├── safecommand/                # parameterised command builder
+│       ├── ephemeral/                  # ephemeral secret helpers
+│       └── telemetry/                  # Prometheus metrics
+├── api/                                # OpenAPI / MCP schema definitions
+│   └── mcp.schema.json
+├── policies/                           # default OPA rego files (embedded via go:embed)
+│   ├── no_public_s3.rego
+│   └── encryption_required.rego
+├── deployments/
+│   ├── docker/
+│   │   └── Dockerfile
+│   └── k8s/
+├── test/
+│   ├── integration/
+│   └── e2e/
+├── go.mod
+├── go.sum
+├── Makefile
+└── README.md

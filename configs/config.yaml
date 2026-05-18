@@ -1,0 +1,42 @@
+server:
+  mode: stdio                         # "stdio" | "https"
+  listen_addr: "127.0.0.1:8443"
+  tls_cert_file: ""                   # required in https mode
+  tls_key_file: ""
+  tls_ca_file: ""
+  read_timeout: 30s
+  write_timeout: 60s
+  insecure_local: false               # NEVER set to true in production
+
+auth:
+  oauth_issuer: "https://your-idp.example.com"
+  oauth_audience: "temcp"
+  oauth_client_id: "temcp-server"
+  oauth_client_secret: ""            # set via TEMCP_AUTH_CLIENT_SECRET env var
+  introspect_url: "https://your-idp.example.com/oauth2/introspect"
+  jwks_url: "https://your-idp.example.com/.well-known/jwks.json"
+  allowed_scopes:
+    - "temcp:read"
+    - "temcp:plan"
+    - "temcp:apply"
+    - "temcp:destroy"
+  token_expiry: 1h
+
+audit:
+  file_path: "/var/log/temcp/audit.jsonl"
+  checksum_file: "/var/log/temcp/audit.sha256"
+  syslog_enabled: false
+
+policy:
+  opa_bundle_path: "policies"
+  enforcement_mode: "enforce"         # "enforce" | "warn"
+
+tfexec:
+  binary_path: ""                     # defaults to "terraform" on PATH
+  workspace_allowlist: []             # empty = allow all (not recommended for prod)
+  var_file_allowlist: []              # empty = allow all (restrict in prod)
+  exec_timeout: 10m
+
+metrics:
+  enabled: true
+  listen_addr: "127.0.0.1:9090"

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yuniorsf/temcp/api/mcp.schema.json",
+  "title": "TeMCP Tool Schemas",
+  "description": "JSON Schema definitions for all TeMCP tool input parameters.",
+  "definitions": {
+    "terraform_plan": {
+      "type": "object",
+      "required": ["workspace"],
+      "additionalProperties": false,
+      "properties": {
+        "workspace": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]{1,64}$",
+          "description": "Target Terraform workspace name."
+        },
+        "var_files": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of variable file paths (server allowlist applies)."
+        },
+        "targets": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Resource addresses to restrict the plan to."
+        }
+      }
+    },
+    "terraform_apply": {
+      "type": "object",
+      "required": ["workspace", "plan_id"],
+      "additionalProperties": false,
+      "properties": {
+        "workspace": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]{1,64}$" },
+        "plan_id": {
+          "type": "string",
+          "description": "Opaque plan identifier returned by terraform_plan."
+        }
+      }
+    },
+    "terraform_show": {
+      "type": "object",
+      "required": ["workspace"],
+      "additionalProperties": false,
+      "properties": {
+        "workspace": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]{1,64}$" }
+      }
+    },
+    "terraform_destroy": {
+      "type": "object",
+      "required": ["workspace", "confirm_phrase"],
+      "additionalProperties": false,
+      "properties": {
+        "workspace": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]{1,64}$" },
+        "confirm_phrase": {
+          "type": "string",
+          "pattern": "^CONFIRM_DESTROY_[a-zA-Z0-9_\\-]{1,64}$",
+          "description": "Must equal CONFIRM_DESTROY_<workspace> to proceed."
+        }
+      }
+    }
+  }
+}

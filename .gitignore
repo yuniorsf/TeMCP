@@ -1,0 +1,6 @@
+bin/
+*.tfplan
+certs/
+.DS_Store
+*.log
+*.sha256
